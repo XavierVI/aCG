@@ -5,10 +5,10 @@
 #flux: --queue=pdebug
 #flux: --nodes=2
 #flux: --nslots=4
-#flux: --gpus-per-slot=1
-#flux: --cores-per-slot=1
-#flux: --time-limit=5m
+#flux: --time-limit=20m
 #flux: --exclusive
 
+export MPICH_GPU_SUPPORT_ENABLED=1
 
-flux run -N 2 -n 4 -g 1 -c 1 ../build/acg-hip --comm mpi --solver acg-device ../494_bus/494_bus.mtx --halo-stats halo_stats.json
+module load rocm/6.4.3 cray-mpich/9.0.1 craype-accel-amd-gfx942
+flux run -N 2 -n 4 ../build/acg-hip --comm mpi --solver acg --halo-stats halo_stats.json ../494_bus/494_bus.mtx
