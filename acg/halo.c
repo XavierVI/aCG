@@ -389,6 +389,153 @@ int acghalo_fwrite(
 }
 
 /*
+ * statistics output
+ */
+
+#ifdef ACG_HAVE_MPI
+int acghalo_write_json(
+    const struct acghalo * halo,
+    const char * path,
+    MPI_Comm comm,
+    int * mpierrcode)
+{
+    int rank, commsize;
+    int err = MPI_Comm_rank(comm, &rank);
+    if (err) { if (mpierrcode) *mpierrcode = err; return ACG_ERR_MPI; }
+    err = MPI_Comm_size(comm, &commsize);
+    if (err) { if (mpierrcode) *mpierrcode = err; return ACG_ERR_MPI; }
+
+    /* pack local data: [nrecipients, nsenders, sendsize, recvsize,
+     *                   recipients[], sendcounts[], senders[], recvcounts[]] */
+    int local_size = 4 + 2*halo->nrecipients + 2*halo->nsenders;
+    int * local_buf = malloc(local_size * sizeof(*local_buf));
+    if (!local_buf) return ACG_ERR_ERRNO;
+    int pos = 0;
+    local_buf[pos++] = halo->nrecipients;
+    local_buf[pos++] = halo->nsenders;
+    local_buf[pos++] = halo->sendsize;
+    local_buf[pos++] = halo->recvsize;
+    for (int i = 0; i < halo->nrecipients; i++) local_buf[pos++] = halo->recipients[i];
+    for (int i = 0; i < halo->nrecipients; i++) local_buf[pos++] = halo->sendcounts[i];
+    for (int i = 0; i < halo->nsenders;    i++) local_buf[pos++] = halo->senders[i];
+    for (int i = 0; i < halo->nsenders;    i++) local_buf[pos++] = halo->recvcounts[i];
+
+    /* gather sizes from all ranks to rank 0 */
+    int * all_sizes = NULL;
+    if (rank == 0) {
+        all_sizes = malloc(commsize * sizeof(*all_sizes));
+        if (!all_sizes) { free(local_buf); return ACG_ERR_ERRNO; }
+    }
+    err = MPI_Gather(&local_size, 1, MPI_INT, all_sizes, 1, MPI_INT, 0, comm);
+    if (err) {
+        free(all_sizes); free(local_buf);
+        if (mpierrcode) *mpierrcode = err;
+        return ACG_ERR_MPI;
+    }
+
+    /* gather all rank data to rank 0 */
+    int * displs = NULL;
+    int * all_data = NULL;
+    if (rank == 0) {
+        displs = malloc(commsize * sizeof(*displs));
+        if (!displs) { free(all_sizes); free(local_buf); return ACG_ERR_ERRNO; }
+        displs[0] = 0;
+        for (int i = 1; i < commsize; i++) displs[i] = displs[i-1] + all_sizes[i-1];
+        int total = displs[commsize-1] + all_sizes[commsize-1];
+        all_data = malloc(total * sizeof(*all_data));
+        if (!all_data) { free(displs); free(all_sizes); free(local_buf); return ACG_ERR_ERRNO; }
+    }
+    err = MPI_Gatherv(local_buf, local_size, MPI_INT,
+                      all_data, all_sizes, displs, MPI_INT, 0, comm);
+    free(local_buf);
+    if (err) {
+        free(all_data); free(displs); free(all_sizes);
+        if (mpierrcode) *mpierrcode = err;
+        return ACG_ERR_MPI;
+    }
+
+    if (rank != 0) return ACG_SUCCESS;
+
+    FILE * f = fopen(path, "w");
+    if (!f) {
+        free(all_data); free(displs); free(all_sizes);
+        return ACG_ERR_ERRNO;
+    }
+
+    const size_t elem_bytes = sizeof(double);
+
+    fprintf(f, "{\n");
+    fprintf(f, "  \"comm_size\": %d,\n", commsize);
+    fprintf(f, "  \"element_size_bytes\": %zu,\n", elem_bytes);
+    fprintf(f, "  \"ranks\": [\n");
+
+    for (int r = 0; r < commsize; r++) {
+        int * d = all_data + displs[r];
+        int p = 0;
+        int nrecipients = d[p++];
+        int nsenders    = d[p++];
+        int sendsize    = d[p++];
+        int recvsize    = d[p++];
+        int * recipients = &d[p]; p += nrecipients;
+        int * sendcounts = &d[p]; p += nrecipients;
+        int * senders    = &d[p]; p += nsenders;
+        int * recvcounts = &d[p];
+
+        int send_min = nrecipients > 0 ? sendcounts[0] : 0;
+        int send_max = send_min;
+        for (int i = 1; i < nrecipients; i++) {
+            if (sendcounts[i] < send_min) send_min = sendcounts[i];
+            if (sendcounts[i] > send_max) send_max = sendcounts[i];
+        }
+        int recv_min = nsenders > 0 ? recvcounts[0] : 0;
+        int recv_max = recv_min;
+        for (int i = 1; i < nsenders; i++) {
+            if (recvcounts[i] < recv_min) recv_min = recvcounts[i];
+            if (recvcounts[i] > recv_max) recv_max = recvcounts[i];
+        }
+
+        fprintf(f, "    {\n");
+        fprintf(f, "      \"rank\": %d,\n", r);
+        fprintf(f, "      \"nrecipients\": %d,\n", nrecipients);
+        fprintf(f, "      \"nsenders\": %d,\n", nsenders);
+        fprintf(f, "      \"sendsize\": %d,\n", sendsize);
+        fprintf(f, "      \"recvsize\": %d,\n", recvsize);
+        fprintf(f, "      \"send_bytes\": %zu,\n", (size_t)sendsize * elem_bytes);
+        fprintf(f, "      \"recv_bytes\": %zu,\n", (size_t)recvsize * elem_bytes);
+        fprintf(f, "      \"send_msg_min\": %d,\n", send_min);
+        fprintf(f, "      \"send_msg_max\": %d,\n", send_max);
+        fprintf(f, "      \"recv_msg_min\": %d,\n", recv_min);
+        fprintf(f, "      \"recv_msg_max\": %d,\n", recv_max);
+        fprintf(f, "      \"neighbors_send\": [");
+        for (int i = 0; i < nrecipients; i++) {
+            if (i > 0) fprintf(f, ", ");
+            fprintf(f, "{\"rank\": %d, \"count\": %d, \"bytes\": %zu}",
+                    recipients[i], sendcounts[i],
+                    (size_t)sendcounts[i] * elem_bytes);
+        }
+        fprintf(f, "],\n");
+        fprintf(f, "      \"neighbors_recv\": [");
+        for (int i = 0; i < nsenders; i++) {
+            if (i > 0) fprintf(f, ", ");
+            fprintf(f, "{\"rank\": %d, \"count\": %d, \"bytes\": %zu}",
+                    senders[i], recvcounts[i],
+                    (size_t)recvcounts[i] * elem_bytes);
+        }
+        fprintf(f, "]\n");
+        fprintf(f, "    }%s\n", r < commsize-1 ? "," : "");
+    }
+
+    fprintf(f, "  ]\n");
+    fprintf(f, "}\n");
+    fclose(f);
+    free(all_data);
+    free(displs);
+    free(all_sizes);
+    return ACG_SUCCESS;
+}
+#endif
+
+/*
  * packing and unpacking messages
  */
 

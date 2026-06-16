@@ -362,6 +362,8 @@ static void program_options_print_help(
     fprintf(f, "                       '%%g' or '%%G' may be used. Flags, field width and\n");
     fprintf(f, "                       precision may also be specified, e.g., \"%%+3.1f\".\n");
     fprintf(f, "  --output-comm-matrix print communication matrix to standard output\n");
+    fprintf(f, "  --halo-stats FILE     write halo exchange topology and message-size statistics\n");
+    fprintf(f, "                        for all ranks to FILE in JSON format\n");
     fprintf(f, "\n");
     fprintf(f, "  -v, --verbose        be more verbose\n");
     fprintf(f, "  -q, --quiet          suppress output\n");
@@ -450,6 +452,7 @@ struct program_options
     /* output options */
     char * numfmt;
     int output_comm_matrix;
+    char * halo_stats_path;
     int verbose;
     bool quiet;
 
@@ -494,6 +497,7 @@ static int program_options_init(
     /* output options */
     args->numfmt = NULL;
     args->output_comm_matrix = 0;
+    args->halo_stats_path = NULL;
     args->verbose = 0;
     args->quiet = false;
 
@@ -515,6 +519,7 @@ static void program_options_free(
     if (args->x0path) free(args->x0path);
     if (args->rowpartspath) free(args->rowpartspath);
     if (args->numfmt) free(args->numfmt);
+    if (args->halo_stats_path) free(args->halo_stats_path);
 }
 
 /**
@@ -730,6 +735,16 @@ static int parse_program_options(
             (*nargs)++; argv++; continue;
         } else if (strcmp(argv[0], "--no-output-comm-matrix") == 0) {
             args->output_comm_matrix = 0;
+            (*nargs)++; argv++; continue;
+        }
+        if (strstr(argv[0], "--halo-stats") == argv[0]) {
+            int n = strlen("--halo-stats");
+            const char * s = &argv[0][n];
+            if (*s == '=') { s++; }
+            else if (*s == '\0' && argc-*nargs > 1) { (*nargs)++; argv++; s=argv[0]; }
+            else { return EINVAL; }
+            args->halo_stats_path = strdup(s);
+            if (!args->halo_stats_path) return EINVAL;
             (*nargs)++; argv++; continue;
         }
 
@@ -2206,6 +2221,18 @@ int main(int argc, char *argv[])
             MPI_Finalize();
             hipDeviceReset();
             return EXIT_FAILURE;
+        }
+
+        /* 7b. optionally write halo exchange statistics to JSON */
+        if (args.halo_stats_path) {
+            err = acghalo_write_json(cg.halo, args.halo_stats_path, mpicomm, &mpierrcode);
+            if (err) {
+                if (rank == root)
+                    fprintf(stderr, "%s: acghalo_write_json: %s\n",
+                            program_invocation_short_name, acgerrcodestr(err, mpierrcode));
+            } else if (verbose > 0 && rank == root) {
+                fprintf(stderr, "wrote halo statistics to %s\n", args.halo_stats_path);
+            }
         }
 
         if (verbose > 0) {

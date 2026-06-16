@@ -221,6 +221,28 @@ ACG_API int acghalo_fwrite(
     const struct acghalo * halo);
 
 /*
+ * statistics output
+ */
+
+#ifdef ACG_HAVE_MPI
+/**
+ * 'acghalo_write_json()' collects halo exchange topology and message-size
+ * statistics from all MPI ranks and writes them to a JSON file at 'path'.
+ * The file is written by rank 0 only; all ranks must call this function
+ * collectively.
+ *
+ * The JSON records, per rank: number of send/receive neighbours, total
+ * send/receive element counts, per-neighbour element counts and byte sizes,
+ * and min/max message sizes.  The element size is fixed at sizeof(double).
+ */
+ACG_API int acghalo_write_json(
+    const struct acghalo * halo,
+    const char * path,
+    MPI_Comm comm,
+    int * mpierrcode);
+#endif
+
+/*
  * packing and unpacking messages
  */
 
