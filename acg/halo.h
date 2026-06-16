@@ -231,9 +231,10 @@ ACG_API int acghalo_fwrite(
  * The file is written by rank 0 only; all ranks must call this function
  * collectively.
  *
- * The JSON records, per rank: number of send/receive neighbours, total
- * send/receive element counts, per-neighbour element counts and byte sizes,
- * and min/max message sizes.  The element size is fixed at sizeof(double).
+ * The JSON records per rank: hostname, GPU device ordinal,
+ * number of send/receive neighbours, total send/receive element counts,
+ * per-neighbour element counts and byte sizes, and min/max message sizes.
+ * The element size is fixed at sizeof(double).
  */
 ACG_API int acghalo_write_json(
     const struct acghalo * halo,

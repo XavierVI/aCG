@@ -53,6 +53,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 /**
  * ‘acghalo_init()’ sets up a halo exchange pattern based on a
@@ -405,6 +406,38 @@ int acghalo_write_json(
     err = MPI_Comm_size(comm, &commsize);
     if (err) { if (mpierrcode) *mpierrcode = err; return ACG_ERR_MPI; }
 
+    /* gather hostnames: fixed 256-byte slots */
+    enum { ACG_HOSTNAME_LEN = 256 };
+    char local_hostname[ACG_HOSTNAME_LEN] = {0};
+    gethostname(local_hostname, ACG_HOSTNAME_LEN - 1);
+    char * all_hostnames = NULL;
+    if (rank == 0) {
+        all_hostnames = malloc(commsize * ACG_HOSTNAME_LEN);
+        if (!all_hostnames) return ACG_ERR_ERRNO;
+    }
+    err = MPI_Gather(local_hostname, ACG_HOSTNAME_LEN, MPI_CHAR,
+                     all_hostnames, ACG_HOSTNAME_LEN, MPI_CHAR, 0, comm);
+    if (err) { free(all_hostnames); if (mpierrcode) *mpierrcode = err; return ACG_ERR_MPI; }
+
+    /* get local GPU device ordinal */
+    int local_device = -1;
+#ifdef ACG_HAVE_CUDA
+    cudaGetDevice(&local_device);
+#elif defined(ACG_HAVE_HIP)
+    hipGetDevice(&local_device);
+#endif
+    int * all_devices = NULL;
+    if (rank == 0) {
+        all_devices = malloc(commsize * sizeof(*all_devices));
+        if (!all_devices) { free(all_hostnames); return ACG_ERR_ERRNO; }
+    }
+    err = MPI_Gather(&local_device, 1, MPI_INT, all_devices, 1, MPI_INT, 0, comm);
+    if (err) {
+        free(all_devices); free(all_hostnames);
+        if (mpierrcode) *mpierrcode = err;
+        return ACG_ERR_MPI;
+    }
+
     /* pack local data: [nrecipients, nsenders, sendsize, recvsize,
      *                   recipients[], sendcounts[], senders[], recvcounts[]] */
     int local_size = 4 + 2*halo->nrecipients + 2*halo->nsenders;
@@ -438,18 +471,18 @@ int acghalo_write_json(
     int * all_data = NULL;
     if (rank == 0) {
         displs = malloc(commsize * sizeof(*displs));
-        if (!displs) { free(all_sizes); free(local_buf); return ACG_ERR_ERRNO; }
+        if (!displs) { free(all_devices); free(all_hostnames); free(all_sizes); free(local_buf); return ACG_ERR_ERRNO; }
         displs[0] = 0;
         for (int i = 1; i < commsize; i++) displs[i] = displs[i-1] + all_sizes[i-1];
         int total = displs[commsize-1] + all_sizes[commsize-1];
         all_data = malloc(total * sizeof(*all_data));
-        if (!all_data) { free(displs); free(all_sizes); free(local_buf); return ACG_ERR_ERRNO; }
+        if (!all_data) { free(displs); free(all_devices); free(all_hostnames); free(all_sizes); free(local_buf); return ACG_ERR_ERRNO; }
     }
     err = MPI_Gatherv(local_buf, local_size, MPI_INT,
                       all_data, all_sizes, displs, MPI_INT, 0, comm);
     free(local_buf);
     if (err) {
-        free(all_data); free(displs); free(all_sizes);
+        free(all_data); free(displs); free(all_devices); free(all_hostnames); free(all_sizes);
         if (mpierrcode) *mpierrcode = err;
         return ACG_ERR_MPI;
     }
@@ -458,7 +491,7 @@ int acghalo_write_json(
 
     FILE * f = fopen(path, "w");
     if (!f) {
-        free(all_data); free(displs); free(all_sizes);
+        free(all_data); free(displs); free(all_devices); free(all_hostnames); free(all_sizes);
         return ACG_ERR_ERRNO;
     }
 
@@ -494,8 +527,11 @@ int acghalo_write_json(
             if (recvcounts[i] > recv_max) recv_max = recvcounts[i];
         }
 
+        const char * hostname = all_hostnames + r * ACG_HOSTNAME_LEN;
         fprintf(f, "    {\n");
         fprintf(f, "      \"rank\": %d,\n", r);
+        fprintf(f, "      \"hostname\": \"%s\",\n", hostname);
+        fprintf(f, "      \"gpu_device\": %d,\n", all_devices[r]);
         fprintf(f, "      \"nrecipients\": %d,\n", nrecipients);
         fprintf(f, "      \"nsenders\": %d,\n", nsenders);
         fprintf(f, "      \"sendsize\": %d,\n", sendsize);
@@ -530,6 +566,8 @@ int acghalo_write_json(
     fclose(f);
     free(all_data);
     free(displs);
+    free(all_devices);
+    free(all_hostnames);
     free(all_sizes);
     return ACG_SUCCESS;
 }
