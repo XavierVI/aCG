@@ -37,6 +37,7 @@
 
 #include "acg/config.h"
 #include "acg/cghip.h"
+#include "acg/cg-kernels-hip.h"
 #include "acg/cgpetsc.h"
 #include "acg/comm.h"
 #include "acg/error.h"
@@ -366,7 +367,7 @@ static void program_options_print_help(
     fprintf(f, "                        for all ranks to FILE in JSON format\n");
     fprintf(f, "\n");
     fprintf(f, "  -v, --verbose        be more verbose\n");
-    fprintf(f, "  -q, --quiet          suppress output\n");
+    fprintf(f, "  -q, --quiet          suppress output of solution vector\n");
     fprintf(f, "\n");
     fprintf(f, " Other options:\n");
     fprintf(f, "  -h, --help           display this help and exit\n");
