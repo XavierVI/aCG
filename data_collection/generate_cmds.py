@@ -20,7 +20,7 @@ def get_mpi_env_params():
     # https://support.hpe.com/hpesc/public/docDisplay?docId=dp00005991en_us&page=user/libfabric_runtime_configurable_parameters.html&docLocale=en_US#fi_cxi_rdzv_threshold-5
     # but this source also says the default is 16,384
     # https://cpe.ext.hpe.com/docs/24.03/mpt/mpich/intro_mpi.html#libfabric-environment-variables-for-hpe-slingshot-nic-slingshot-11
-    cxi_thresholds = [0, 2048] # 8192, 16_384, 65_536]
+    cxi_thresholds = [0, 2048, 8192, 16_384, 65_536]
     cxi_rx_match_modes = ["software", "hybrid", "hardware"]
     mpich_gpu_ipc_enabled = [0, 1]
     mpich_async_progresses = [0, 1]
@@ -55,37 +55,31 @@ def fetch_number_of_nodes(node_list):
 def generate_cmds(args):
     iterations = [i for i in range(args.min_iterations, args.max_iterations + 1, 100)]
     cxi_thresholds, cxi_rx_match_modes, mpich_gpu_ipc_enabled, mpich_async_progresses = get_mpi_env_params()
-    
-    node_counts = fetch_number_of_nodes(args.node_list)
 
     params = itertools.product(
         cxi_thresholds,
         cxi_rx_match_modes,
         mpich_gpu_ipc_enabled,
         mpich_async_progresses,
-        node_counts.keys(),
         iterations,
         matrices
     )
 
     # NOTE: for now, we will just keep it at 4 tasks per node
     # to use as many GPUs as possible
-    cmd_base = "flux run -n 8"
+    cmd_base = f"flux run -n {args.num_procs} -N {args.num_nodes} -x"
     script = "aCG_wrapper.sh"
 
     commands = []
 
     for p in params:
-        cxi_threshold, cxi_rx_match_mode, mpich_gpu_ipc_enabled, mpich_async_progress, nodes, iterations, matrix = p
-        num_nodes = node_counts[nodes]
-        tasks_per_node = max(2 // num_nodes, 1)
+        cxi_threshold, cxi_rx_match_mode, mpich_gpu_ipc_enabled, mpich_async_progress, iterations, matrix = p
+        tasks_per_node = max(args.num_procs // args.num_nodes, 1)
 
-        cmd = (f"{cmd_base} -N {num_nodes} -x {script} "
+        cmd = (f"{cmd_base} {script} "
             f"{cxi_threshold} {cxi_rx_match_mode} {mpich_gpu_ipc_enabled} {mpich_async_progress} "
             f"{iterations} {matrix} "
-            f"{nodes}"
         )
-
 
         commands.append(cmd)
 
@@ -107,21 +101,22 @@ if __name__ == "__main__":
     )
 
     parser.add_argument(
-        "--node-list", type=str, default="",
-        help="Comma-separated list of nodes to use for CG solver.",
+        "--num-nodes", type=int, default=1,
+        help="Number of nodes to use for CG solver.",
+    )
+    parser.add_argument(
+        "--num-procs", type=int, default=4,
+        help="Number of processes to use for CG solver.",
     )
     parser.add_argument(
         "--min-iterations", type=int, default=100,
         help="Minimum number of iterations for CG solver.",
     )
     parser.add_argument(
-        "--max-iterations", type=int, default=500,
+        "--max-iterations", type=int, default=200,
         help="Maximum number of iterations for CG solver.",
     )
 
     args = parser.parse_args()
-    
-    if args.node_list == "":
-        raise ValueError("No node list provided.")
         
     generate_cmds(args)

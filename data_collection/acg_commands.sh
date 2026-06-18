@@ -1,26 +1,122 @@
 #!/bin/bash
 set -e
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 software 0 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 software 0 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 software 1 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 software 1 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 hybrid 0 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 hybrid 0 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 hybrid 1 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 hybrid 1 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 hardware 0 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 hardware 0 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 hardware 1 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 0 hardware 1 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 software 0 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 software 0 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 software 1 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 software 1 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 hybrid 0 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 hybrid 0 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 hybrid 1 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 hybrid 1 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 hardware 0 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 hardware 0 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 hardware 1 0 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
-flux run -n 8 -N 2 -x aCG_wrapper.sh 2048 hardware 1 1 100 ../matrices/Stranke94/Stranke94.mtx tuolumne[1035-1036]
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 software 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 software 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 software 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 software 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 software 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 software 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 software 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 software 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hybrid 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hybrid 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hybrid 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hybrid 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hybrid 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hybrid 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hybrid 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hybrid 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hardware 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hardware 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hardware 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hardware 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hardware 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hardware 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hardware 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 0 hardware 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 software 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 software 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 software 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 software 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 software 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 software 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 software 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 software 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hybrid 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hybrid 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hybrid 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hybrid 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hybrid 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hybrid 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hybrid 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hybrid 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hardware 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hardware 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hardware 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hardware 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hardware 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hardware 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hardware 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 2048 hardware 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 software 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 software 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 software 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 software 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 software 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 software 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 software 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 software 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hybrid 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hybrid 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hybrid 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hybrid 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hybrid 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hybrid 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hybrid 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hybrid 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hardware 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hardware 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hardware 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hardware 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hardware 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hardware 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hardware 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 8192 hardware 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 software 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 software 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 software 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 software 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 software 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 software 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 software 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 software 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hybrid 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hybrid 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hybrid 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hybrid 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hybrid 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hybrid 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hybrid 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hybrid 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hardware 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hardware 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hardware 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hardware 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hardware 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hardware 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hardware 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 16384 hardware 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 software 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 software 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 software 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 software 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 software 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 software 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 software 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 software 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hybrid 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hybrid 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hybrid 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hybrid 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hybrid 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hybrid 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hybrid 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hybrid 1 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hardware 0 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hardware 0 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hardware 0 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hardware 0 1 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hardware 1 0 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hardware 1 0 200 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hardware 1 1 100 ../matrices/Stranke94/Stranke94.mtx 
+flux run -n 4 -N 1 -x aCG_wrapper.sh 65536 hardware 1 1 200 ../matrices/Stranke94/Stranke94.mtx 

@@ -26,5 +26,5 @@ if [ $FLUX_TASK_LOCAL_ID -eq 0 ]; then
     echo "LOG_FILE: $LOG_FILE"
 fi
 
-../build/acg-hip --comm mpi --solver acg --halo-stats $JSON_FILE --max-iterations $MAX_ITERATIONS --residual-rtol 0 $MATRIX 2>&1 | tee $LOG_FILE
+../build/acg-hip --comm mpi --solver acg --halo-stats $JSON_FILE --max-iterations $MAX_ITERATIONS --residual-rtol 0 -q $MATRIX 2>&1 | tee $LOG_FILE
 
