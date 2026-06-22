@@ -3,6 +3,7 @@ import math
 import subprocess
 import itertools
 from pathlib import Path
+# from scipy.stats import qmc
 
 
 matrices_paths = Path("../matrices")
@@ -10,8 +11,8 @@ matrices = [
     # matrices_paths / "494_bus.mtx",
     # matrices_paths / "mesh_deform.mtx",
     # matrices_paths / "coPapersDBLP.mtx",
-    # matrices_paths / "Flan_1565/Flan_1565.mtx"
-    matrices_paths / "Stranke94/Stranke94.mtx"
+    matrices_paths / "Flan_1565/Flan_1565.mtx"
+    # matrices_paths / "Stranke94/Stranke94.mtx"
 ]
 
 
@@ -20,7 +21,8 @@ def get_mpi_env_params():
     # https://support.hpe.com/hpesc/public/docDisplay?docId=dp00005991en_us&page=user/libfabric_runtime_configurable_parameters.html&docLocale=en_US#fi_cxi_rdzv_threshold-5
     # but this source also says the default is 16,384
     # https://cpe.ext.hpe.com/docs/24.03/mpt/mpich/intro_mpi.html#libfabric-environment-variables-for-hpe-slingshot-nic-slingshot-11
-    cxi_thresholds = [0, 2048, 8192, 16_384, 65_536]
+    cxi_thresholds = [0, 65_536]
+    # cxi_thresholds = [0, 65_536]
     cxi_rx_match_modes = ["software", "hybrid", "hardware"]
     mpich_gpu_ipc_enabled = [0, 1]
     mpich_async_progresses = [0, 1]
@@ -56,6 +58,7 @@ def generate_cmds(args):
     iterations = [i for i in range(args.min_iterations, args.max_iterations + 1, 100)]
     cxi_thresholds, cxi_rx_match_modes, mpich_gpu_ipc_enabled, mpich_async_progresses = get_mpi_env_params()
 
+    # full factorial analysis
     params = itertools.product(
         cxi_thresholds,
         cxi_rx_match_modes,
@@ -65,9 +68,22 @@ def generate_cmds(args):
         matrices
     )
 
+    # LHS sampling
+    # param_levels = [
+    #     cxi_thresholds,
+    #     cxi_rx_match_modes,
+    #     mpich_gpu_ipc_enabled,
+    #     mpich_async_progresses,
+    #     iterations,
+    #     matrices
+    # ]
+
+    # samples = qmc.LatinHypercube(d=len(param_levels)).random(n=args.N)
+    # params = [tuple(p[int(s * len(p))] for s, p in zip(row, param_levels)) for row in samples]
+
     # NOTE: for now, we will just keep it at 4 tasks per node
     # to use as many GPUs as possible
-    cmd_base = f"flux run -n {args.num_procs} -N {args.num_nodes} -x"
+    cmd_base = f"flux submit --flags=waitable -n {args.num_procs} -N {args.num_nodes} -x"
     script = "aCG_wrapper.sh"
 
     commands = []
@@ -78,7 +94,7 @@ def generate_cmds(args):
 
         cmd = (f"{cmd_base} {script} "
             f"{cxi_threshold} {cxi_rx_match_mode} {mpich_gpu_ipc_enabled} {mpich_async_progress} "
-            f"{iterations} {matrix} "
+            f"{iterations} {matrix}"
         )
 
         commands.append(cmd)
@@ -90,8 +106,11 @@ def generate_cmds(args):
         f.write('#!/bin/bash\n')
         f.write('set -e\n')
 
-        for cmd in commands:
+        for i, cmd in enumerate(commands):
             f.write(cmd + '\n')
+
+        # f.write("flux watch --all\n")
+        # f.write("flux job wait --all\n")
 
 
 if __name__ == "__main__":

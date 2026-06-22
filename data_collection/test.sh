@@ -13,9 +13,32 @@ MATRIX=../matrices/Stranke94/Stranke94.mtx
 NNODES=$(flux resource list -no {nnodes})
 PROCS=$((NNODES * 4))
 
-echo "Running aCG on matrix: $MATRIX"
+MIN_ITERATIONS=100
+MAX_ITERATIONS=300
+
+
+# set up the output directory
+export SUBMISSION_DIR=$(pwd)
+export LUSTRE_OUTPUT_DIR=/p/lustre5/$(whoami)/acg_study
+
+mkdir -p "$LUSTRE_OUTPUT_DIR"
+cp -r "$SUBMISSION_DIR/../matrices/" "$LUSTRE_OUTPUT_DIR/.."
+cp "$SUBMISSION_DIR/aCG_wrapper.sh" "$LUSTRE_OUTPUT_DIR/"
+cp "$SUBMISSION_DIR/generate_cmds.py" "$LUSTRE_OUTPUT_DIR/"
+cp "$SUBMISSION_DIR/data.py" "$LUSTRE_OUTPUT_DIR/"
+cd "$LUSTRE_OUTPUT_DIR"
+
+echo "Entered directory: $(pwd)"
+echo "Submission directory: $SUBMISSION_DIR"
+echo "Running aCG with"
 echo "  Nodes: $NNODES"
 echo "  Slots: $PROCS"
 
+python3 generate_cmds.py --num-nodes $NNODES --num-procs $PROCS --min-iterations $MIN_ITERATIONS --max-iterations $MAX_ITERATIONS
+
 module load rocm/6.4.3 cray-mpich/9.0.1 craype-accel-amd-gfx942
-flux run -N 1 -n 4 ../build/acg-hip --comm mpi --solver acg --halo-stats halo_stats.json --residual-rtol 0 -q $MATRIX
+flux submit --flags=waitable -n 4 -N 1 -x aCG_wrapper.sh 0 software 0 0 100 ../matrices/Flan_1565/Flan_1565.mtx
+
+# equivalent to flux wait --all, but this adds the output of the submitted jobs
+# to the batch's output file
+flux watch --all
