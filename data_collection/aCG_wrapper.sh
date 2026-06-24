@@ -28,5 +28,7 @@ LOG_FILE=${BASE}.log
 #     echo "SUBMISSION_DIR: $SUBMISSION_DIR"
 # fi
 
+# /g/g17/barr27/workspace/aCG/build/acg-hip --binary --comm mpi --solver acg --halo-stats $JSON_FILE --max-iterations $MAX_ITERATIONS --residual-rtol 0 -q $MATRIX 2>&1 | tee $LOG_FILE
+
 /g/g17/barr27/workspace/aCG/build/acg-hip --comm mpi --solver acg --halo-stats $JSON_FILE --max-iterations $MAX_ITERATIONS --residual-rtol 0 -q $MATRIX 2>&1 | tee $LOG_FILE
 

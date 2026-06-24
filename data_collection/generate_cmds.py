@@ -6,12 +6,14 @@ from pathlib import Path
 # from scipy.stats import qmc
 
 
+# matrices_paths = Path("../matrices/matrix_bins")
 matrices_paths = Path("../matrices")
 matrices = [
     # matrices_paths / "494_bus.mtx",
     # matrices_paths / "mesh_deform.mtx",
     # matrices_paths / "coPapersDBLP.mtx",
     matrices_paths / "Flan_1565/Flan_1565.mtx"
+    # matrices_paths / "Flan_1565.bin"
     # matrices_paths / "Stranke94/Stranke94.mtx"
 ]
 

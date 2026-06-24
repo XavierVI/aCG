@@ -3,11 +3,11 @@
 #flux: --output=flux_logs/{{name}}_{{jobid}}.out
 #flux: #--error=flux_logs/{{name}}_{{jobid}}.err
 #flux: --queue=pdebug
-#flux: --requires=host:tuolumne1033
-#flux: #--requires=host:tuolumne[1033-1034]
+#flux: #--requires=host:tuolumne1033
+#flux: --requires=host:tuolumne[1033-1034]
 #flux: #--requires=host:tuolumne[1033-1036]
-#flux: --nodes=1
-#flux: --nslots=4
+#flux: --nodes=4
+#flux: --nslots=16
 #flux: --time-limit=1h
 #flux: --exclusive
 
@@ -30,10 +30,9 @@ export SUBMISSION_DIR=$(pwd)
 export LUSTRE_OUTPUT_DIR=/p/lustre5/$(whoami)/acg_study
 mkdir -p "$LUSTRE_OUTPUT_DIR"
 
-cp -r "$SUBMISSION_DIR/../matrices/" "$LUSTRE_OUTPUT_DIR/.."
-cp "$SUBMISSION_DIR/aCG_wrapper.sh" "$LUSTRE_OUTPUT_DIR/"
-cp "$SUBMISSION_DIR/generate_cmds.py" "$LUSTRE_OUTPUT_DIR/"
-cp "$SUBMISSION_DIR/data.py" "$LUSTRE_OUTPUT_DIR/"
+cp -r $SUBMISSION_DIR/../matrices/ $LUSTRE_OUTPUT_DIR/..
+cp $SUBMISSION_DIR/aCG_wrapper.sh $LUSTRE_OUTPUT_DIR/
+cp $SUBMISSION_DIR/*.py $LUSTRE_OUTPUT_DIR/
 
 cd "$LUSTRE_OUTPUT_DIR"
 

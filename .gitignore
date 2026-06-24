@@ -1,4 +1,5 @@
 build/
+build-mtx2bin/
 *.out
 *.json
 *.gz
@@ -6,3 +7,4 @@ build/
 *.txt
 *.log
 *.duckdb
+*.bin
