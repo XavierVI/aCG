@@ -2265,6 +2265,35 @@ int acgsolverhip_fwritempi(
         findent(f,indent); fprintf(f, "  residual 2-norm: %.*g\n", DBL_DIG, cg->rnrm2);
         findent(f,indent); fprintf(f, "  difference in solution iterates 2-norm: %.*g\n", DBL_DIG, cg->dxnrm2);
         findent(f,indent); fprintf(f, "  floating-point exceptions: %s\n", acgerrcodestr(ACG_ERR_FEXCEPT, 0));
+
+        /* Record the MPI/libfabric environment this run was launched with, so
+         * the log file itself carries the tuning parameters that are not
+         * encoded in its file name. Each variable is printed as a plain
+         * "  NAME: value" line, or "unset" when it was not exported; the data
+         * collection script parses these lines into database columns. */
+        static const char * mpienvvars[] = {
+            "MPICH_GPU_IPC_THRESHOLD",
+            "MPICH_ALLREDUCE_MAX_SMP_SIZE",
+            "MPICH_ALLREDUCE_GPU_MAX_SMP_SIZE",
+            "MPICH_ALLREDUCE_BLK_SIZE",
+            "MPICH_OFI_CQ_STALL",
+            "MPICH_ALLREDUCE_NO_SMP",
+            "MPICH_SMP_SINGLE_COPY_SIZE",
+            "MPICH_SMP_SINGLE_COPY_MODE",
+            "MPICH_SHM_PROGRESS_MAX_BATCH_SIZE",
+            "FI_CXI_RDZV_EAGER_SIZE",
+            "FI_CXI_REQ_BUF_MAX_CACHED",
+            "FI_CXI_REQ_BUF_MIN_POSTED",
+            "FI_CXI_OFLOW_BUF_SIZE",
+            "FI_CXI_OFLOW_BUF_COUNT",
+            "FI_CXI_DEFAULT_CQ_SIZE",
+            "FI_CXI_DEFAULT_TX_SIZE"};
+        int nmpienvvars = sizeof(mpienvvars)/sizeof(mpienvvars[0]);
+        findent(f,indent); fprintf(f, "MPI configuration:\n");
+        for (int i = 0; i < nmpienvvars; i++) {
+            const char * value = getenv(mpienvvars[i]);
+            findent(f,indent); fprintf(f, "  %s: %s\n", mpienvvars[i], value ? value : "unset");
+        }
     }
     return ACG_SUCCESS;
 }

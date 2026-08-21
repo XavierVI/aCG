@@ -39,6 +39,30 @@ import duckdb
 # --------------------------------------------------------------------------- #
 # schema
 # --------------------------------------------------------------------------- #
+# MPI/libfabric tuning variables the solver getenv()s and prints under the
+# "MPI configuration:" header at the end of its run summary. They are stored as
+# VARCHAR because the solver prints "unset" when a variable was not exported;
+# consumers cast the numeric ones themselves. Order matches the parameter table
+# in doc/acg-active-learning-experiments.md and aCG_wrapper.sh's arguments.
+MPI_ENV_VARS = [
+    "MPICH_GPU_IPC_THRESHOLD",
+    "MPICH_ALLREDUCE_MAX_SMP_SIZE",
+    "MPICH_ALLREDUCE_GPU_MAX_SMP_SIZE",
+    "MPICH_ALLREDUCE_BLK_SIZE",
+    "MPICH_OFI_CQ_STALL",
+    "MPICH_ALLREDUCE_NO_SMP",
+    "MPICH_SMP_SINGLE_COPY_SIZE",
+    "MPICH_SMP_SINGLE_COPY_MODE",
+    "MPICH_SHM_PROGRESS_MAX_BATCH_SIZE",
+    "FI_CXI_RDZV_EAGER_SIZE",
+    "FI_CXI_REQ_BUF_MAX_CACHED",
+    "FI_CXI_REQ_BUF_MIN_POSTED",
+    "FI_CXI_OFLOW_BUF_SIZE",
+    "FI_CXI_OFLOW_BUF_COUNT",
+    "FI_CXI_DEFAULT_CQ_SIZE",
+    "FI_CXI_DEFAULT_TX_SIZE",
+]
+
 # Run-level scalar columns (one value per file).
 RUN_SCALAR_COLS = [
     ("filename", "VARCHAR"),
@@ -67,7 +91,7 @@ RUN_SCALAR_COLS = [
     ("residual_2norm", "DOUBLE"),
     ("diff_solution_iterates_2norm", "DOUBLE"),
     ("floating_point_exceptions", "VARCHAR"),
-]
+] + [(name, "VARCHAR") for name in MPI_ENV_VARS]
 
 # Field layout of each STRUCT element in the nested child columns. These also
 # define exactly which keys parse_file emits per child record.
@@ -228,6 +252,21 @@ def parse_file(path):
             if entry:
                 col, conv = entry
                 run[col] = conv(value)
+
+    # MPI/libfabric environment: scoped to the segment after "MPI configuration:"
+    # so a variable name appearing earlier in the log cannot be picked up. Logs
+    # written before the solver printed this block simply leave every column None.
+    for name in MPI_ENV_VARS:
+        run[name] = None
+
+    mpi_config_start = text.find("MPI configuration:")
+    if mpi_config_start != -1:
+        segment = text[mpi_config_start:]
+        for name in MPI_ENV_VARS:
+            # [^\S\n]* rather than \s* so an empty value (the variable was
+            # exported empty) stays None instead of swallowing the newline and
+            # capturing the next variable's name.
+            run[name] = search(re.escape(name) + r":[^\S\n]*(\S+)", segment)
 
     # performance breakdown: scoped between the header and "last solve:"
     perf = []
