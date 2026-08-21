@@ -2447,5 +2447,7 @@ int main(int argc, char *argv[])
 #endif
     MPI_Finalize();
     hipDeviceReset();
-    return EXIT_SUCCESS;
+    // return EXIT_SUCCESS;
+    fflush(NULL);
+    _exit(EXIT_SUCCESS);
 }

@@ -37,7 +37,10 @@ export FI_CXI_DEFAULT_TX_SIZE=${22}
 # export ROCR_VISIBLE_DEVICES=$FLUX_TASK_LOCAL_ID
 MATRIX_NAME=$(basename $MATRIX)
 
-BASE=halo_stats_NODES-${FLUX_JOB_NNODES}_PROCS-${FLUX_JOB_SIZE}_RDZV-${FI_CXI_RDZV_THRESHOLD}_MATCH-${FI_CXI_RX_MATCH_MODE}_IPC-${MPICH_GPU_IPC_ENABLED}_ASYNC-${MPICH_ASYNC_PROGRESS}_ITERATIONS-${MAX_ITERATIONS}_MAT-${MATRIX_NAME}
+#BASE=halo_stats_NODES-${FLUX_JOB_NNODES}_PROCS-${FLUX_JOB_SIZE}_RDZV-${FI_CXI_RDZV_THRESHOLD}_MATCH-${FI_CXI_RX_MATCH_MODE}_IPC-${MPICH_GPU_IPC_ENABLED}_ASYNC-${MPICH_ASYNC_PROGRESS}_ITERATIONS-${MAX_ITERATIONS}_MAT-${MATRIX_NAME}
+
+BASE=halo_stats_${FLUX_JOB_ID}_NODES-${FLUX_JOB_NNODES}_PROCS-${FLUX_JOB_SIZE}_RDZV-${FI_CXI_RDZV_THRESHOLD}_MATCH-${FI_CXI_RX_MATCH_MODE}_IPC-${MPICH_GPU_IPC_ENABLED}_ASYNC-${MPICH_ASYNC_PROGRESS}_ITERATIONS-${MAX_ITERATIONS}_MAT-${MATRIX_NAME}
+
 JSON_FILE=${BASE}.json
 LOG_FILE=${BASE}.log
 
@@ -54,7 +57,7 @@ LOG_FILE=${BASE}.log
 #     echo "SUBMISSION_DIR: $SUBMISSION_DIR"
 # fi
 
-# /g/g17/barr27/workspace/aCG/build/acg-hip --binary --comm mpi --solver acg --halo-stats $JSON_FILE --max-iterations $MAX_ITERATIONS --residual-rtol 0 -q $MATRIX 2>&1 | tee $LOG_FILE
+/g/g17/barr27/workspace/aCG/build/acg-hip --binary --comm mpi --solver acg --halo-stats $JSON_FILE --max-iterations $MAX_ITERATIONS --residual-rtol 0 -q $MATRIX 2>&1 | tee $LOG_FILE
 
-/g/g17/barr27/workspace/aCG/build/acg-hip --comm mpi --solver acg --halo-stats $JSON_FILE --max-iterations $MAX_ITERATIONS --residual-rtol 0 -q $MATRIX 2>&1 | tee $LOG_FILE
+# /g/g17/barr27/workspace/aCG/build/acg-hip --comm mpi --solver acg --halo-stats $JSON_FILE --max-iterations $MAX_ITERATIONS --residual-rtol 0 -q $MATRIX 2>&1 | tee $LOG_FILE
 

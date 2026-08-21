@@ -28,7 +28,7 @@ echo "CMAKE_EXE_LINKER_FLAGS: -L${METIS_LIBRARY_DIR} ${PE_MPICH_GTL_DIR_amd_gfx9
 echo "Compilers: $(which mpicc), $(which mpicxx)"
 
 cmake ../hip \
-  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_C_COMPILER=mpicc \
   -DCMAKE_CXX_COMPILER=mpicxx \
   -DCMAKE_HIP_FLAGS="--offload-arch=gfx942 -I${MPI_INC_DIR} -I${METIS_INCLUDE_DIR}" \
